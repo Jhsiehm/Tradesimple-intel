@@ -12,7 +12,7 @@
     },
     "api/terminal.mjs": {
       "maxDuration": 300,
-      "includeFiles": "{server,shared,data,scripts,node_modules/unpdf}/**"
+      "includeFiles": "{server,shared,data,scripts,node_modules/unpdf,node_modules/ws}/**"
     },
     "api/ais.mjs": {
       "maxDuration": 60

@@ -31,7 +31,8 @@ export default async function handler(req, res) {
         return b.items.length;
       });
       return json(res, 200, { ok: true, terminal: true, registryCount: await bootCheck });
-    } catch {
+    } catch (error) {
+      console.error("Terminal boot check failed:", error.message);
       bootCheck = null;
       return json(res, 503, { ok: false, error: "Terminal runtime is not ready." });
     }
