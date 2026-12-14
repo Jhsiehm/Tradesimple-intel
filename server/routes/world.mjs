@@ -16,7 +16,11 @@ export const handlers = {
   "air.near": ({ db, query }) => metroAir(db, Number(query.str("lat")), Number(query.str("lon"))),
   "air.route": ({ db, params }) => flightRoute(db, params.callsign),
   "strait.news": ({ db }) => straitNews(db),
-  "strait.ais": () => aisSnapshot(),
+  "strait.ais": ({ db, query }) =>
+    aisSnapshot(
+      db,
+      THEATERS.find((t) => t.id === query.params.get("theater")) || THEATERS.find((t) => t.id === "world"),
+    ),
   "strait.theaters": () => ({ ok: true, items: THEATERS }),
   "earth.imagery": ({ db }) => imagery(db),
   "earth.live": ({ db }) => liveImagery(db),

@@ -33,7 +33,8 @@
     "maplibre-gl": "^6.11.2",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "unpdf": "^1.8.1"
+    "unpdf": "^1.8.1",
+    "ws": "8.23.2"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",

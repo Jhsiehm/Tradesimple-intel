@@ -4,6 +4,8 @@ import { supabase } from "./client";
 import { hydrateTerminalStorage, installTerminalFetch, terminalToken } from "./terminalSession";
 import { prepareAccountStart } from "./preferences";
 import { SignIn } from "./SignIn";
+import { LoadingScreen } from "./LoadingScreen";
+import { useTerminalStartup } from "./useTerminalStartup";
 const Terminal = lazy(() => import("../App").then((m) => ({ default: m.App })));
 installTerminalFetch();
 export function TerminalGate() {
@@ -32,7 +34,7 @@ export function TerminalGate() {
       subscription.unsubscribe();
     };
   }, []);
-  if (!ready) return <p role="status">Opening your terminal…</p>;
+  if (!ready) return <LoadingScreen phase="Verifying your session" />;
   if (!session || recovery) return <SignIn recovery={recovery} />;
   return <AccountTerminal key={session.user.id} userId={session.user.id} />;
 }
@@ -40,6 +42,8 @@ function AccountTerminal({ userId }: { userId: string }) {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [syncError, setSyncError] = useState("");
+  const [continueWithGaps, setContinueWithGaps] = useState(false);
+  const startup = useTerminalStartup(ready);
   useEffect(() => {
     let active = true;
     let release: (() => void) | undefined;
@@ -64,14 +68,26 @@ function AccountTerminal({ userId }: { userId: string }) {
   }, [userId]);
   if (error)
     return (
-      <div role="alert">
-        Your saved workspace could not load: {error} <button onClick={() => location.reload()}>Retry</button>
-      </div>
+      <LoadingScreen phase="Workspace needs attention" busy={false} error={error} onRetry={() => location.reload()} />
     );
-  if (!ready) return <p role="status">Loading your saved workspace…</p>;
+  if (!ready) return <LoadingScreen phase="Restoring your saved research and account settings" />;
+  if (!startup.ready && !continueWithGaps)
+    return (
+      <LoadingScreen
+        phase={
+          startup.busy
+            ? startup.checks.find((row) => row.status === "loading")?.name || "Preparing all terminal tabs"
+            : "Waiting for unavailable feeds"
+        }
+        checks={startup.checks}
+        busy={startup.busy}
+        onRetry={startup.retry}
+        onContinue={() => setContinueWithGaps(true)}
+      />
+    );
   return (
     <>
-      <Suspense fallback={<p role="status">Opening the full terminal…</p>}>
+      <Suspense fallback={<LoadingScreen phase="Opening the prepared terminal" />}>
         <Terminal />
       </Suspense>
       {syncError && (

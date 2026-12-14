@@ -13,9 +13,16 @@
     "api/terminal.mjs": {
       "maxDuration": 300,
       "includeFiles": "{server,shared,data,scripts,node_modules/unpdf}/**"
+    },
+    "api/ais.mjs": {
+      "maxDuration": 60
     }
   },
   "rewrites": [
+    {
+      "source": "/api/strait/ais",
+      "destination": "/api/ais"
+    },
     {
       "source": "/api/connections/x",
       "destination": "/api/x?action=status"

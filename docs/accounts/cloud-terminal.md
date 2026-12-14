@@ -17,6 +17,14 @@ Each terminal request runs in an isolated Node process with fresh module globals
 - AI responses are buffered while the request's research checkpoint saves; server-side tools and citations still use the original engine. Daily AI quotas are enforced in Supabase before starting a question.
 - Old simplified-workspace records remain in `account_records`; the terminal uses its own account state. No local owner data is imported automatically.
 
+## Startup and maritime coverage
+
+After sign-in, the satellite loading screen restores private state, downloads every main tab interface, and warms the fixed read-only starting feeds in `shared/startup.mjs`. Progress counts completed checks. Incomplete harvests retry automatically; failed feeds remain visible with a retry control. The terminal opens automatically only when every check is ready. A user may explicitly open with unavailable feeds. Entity detail pages, historical computations, AI generations, and map tiles for unvisited areas remain on demand.
+
+The Vercel AIS endpoint uses a shared, authenticated-read Supabase snapshot rather than opening one connection per user. Collection uses a global bounding box, includes Class A, Class B and long-range position messages, and retains the newest position per MMSI for at most 20 minutes. A server-only writer credential and leased database functions protect cache updates. Ocean and sea presets filter this shared feed, including regions across the date line. World views cap displayed points with geographic sampling; responses report the full matching count.
+
+AIS collection is bounded and demand-driven, not continuous satellite coverage. Receiver gaps and non-broadcasting vessels remain unobservable. AISStream has announced shutdown on December 31, 2026 UTC; a successor provider is required for continued service after that date. An unsuccessful connection must be displayed as unavailable and must not pass startup readiness.
+
 ## Verification
 
 `node --test test/cloudTerminal.test.mjs` checks process-to-process persistence and account separation. Existing auth and route smoke tests cover the original routing behavior. Supabase transactional tests assert RLS isolation, lease exclusion, path ownership and stale-revision refusal, then roll back the test accounts and rows.

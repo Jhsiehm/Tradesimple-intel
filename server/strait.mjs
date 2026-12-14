@@ -2,10 +2,6 @@ import { fetchJson, fetchText } from "./lib/http.mjs";
 import { readCache, writeCache } from "./lib/db.mjs";
 import { KEY } from "./lib/cacheKeys.mjs";
 
-const BBOX = { minLon: 117, maxLon: 122.5, minLat: 22, maxLat: 26.8 };
-const ships = new Map();
-let aisStarted = false;
-
 export async function straitNews(db) {
   const hit = readCache(db, KEY.gdeltStrait);
   if (hit) return hit;
@@ -58,74 +54,6 @@ async function rssNews(db) {
   return result;
 }
 
-export function aisSnapshot() {
-  const apiKey = process.env.AISSTREAM_API_KEY || "";
-  if (!apiKey) {
-    return {
-      ok: false,
-      missing: "AISSTREAM_API_KEY",
-      source: "AISStream",
-      items: [],
-    };
-  }
-  ensureAis(apiKey);
-  const items = [...ships.values()].sort((a, b) => String(b.seen).localeCompare(String(a.seen))).slice(0, 40);
-  return {
-    ok: true,
-    source: "AISStream",
-    asOf: new Date().toISOString(),
-    latency: "Positions update while the server holds the websocket.",
-    items,
-  };
-}
-
-function ensureAis(apiKey) {
-  if (aisStarted) return;
-  aisStarted = true;
-  const ws = new WebSocket("wss://stream.aisstream.io/v0/stream");
-  ws.addEventListener("open", () => {
-    ws.send(
-      JSON.stringify({
-        APIKey: apiKey,
-        BoundingBoxes: [
-          [
-            [BBOX.minLat, BBOX.minLon],
-            [BBOX.maxLat, BBOX.maxLon],
-          ],
-        ],
-        FilterMessageTypes: ["PositionReport"],
-      }),
-    );
-  });
-  ws.addEventListener("message", async (ev) => {
-    try {
-      const raw = typeof ev.data === "string" ? ev.data : await ev.data.text();
-      const msg = JSON.parse(raw);
-      const meta = msg.MetaData || {};
-      const lat = meta.latitude;
-      const lon = meta.longitude;
-      if (lat == null || lon == null) return;
-      if (lon < BBOX.minLon || lon > BBOX.maxLon || lat < BBOX.minLat || lat > BBOX.maxLat) return;
-      const id = String(meta.MMSI || meta.ShipName || Math.random());
-      ships.set(id, {
-        id,
-        name: meta.ShipName || id,
-        mmsi: meta.MMSI || "",
-        lat,
-        lon,
-        seen: meta.time_utc || new Date().toISOString(),
-      });
-      if (ships.size > 80) {
-        const first = ships.keys().next().value;
-        ships.delete(first);
-      }
-    } catch {
-      /* ignore malformed frames */
-    }
-  });
-  ws.addEventListener("close", () => {
-    aisStarted = false;
-  });
-}
+export { aisSnapshot } from "./domain/maritime.mjs";
 
 export { NAV_REGIONS as THEATERS } from "../shared/navRegions.mjs";

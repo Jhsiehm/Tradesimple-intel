@@ -1,7 +1,7 @@
 export type NavRegion = {
   id: string;
   name: string;
-  group: "World" | "Continents" | "Regions";
+  group: "World" | "Continents" | "Regions" | "Oceans" | "Seas & passages";
   lon: number;
   lat: number;
   zoom: number;

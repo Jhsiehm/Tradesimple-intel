@@ -818,9 +818,9 @@ export const TOOLS = [
   plain("strait_news", "Taiwan Strait / theater news headlines the Strait board shows.", "strait.news", "Strait news"),
   plain(
     "strait_ships",
-    "Taiwan Strait AIS ship snapshot (needs AISSTREAM_API_KEY for live positions).",
+    "Worldwide AIS ship snapshot, limited by provider receiver coverage (needs AISSTREAM_API_KEY).",
     "strait.ais",
-    "Strait ships",
+    "Global ships",
   ),
   tool(
     "air_theater",

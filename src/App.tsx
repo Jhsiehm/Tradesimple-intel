@@ -1045,7 +1045,7 @@ export function App() {
                   }}
                   aria-label="Nav region"
                 >
-                  {(["World", "Continents", "Regions"] as const).map((group) => (
+                  {(["World", "Oceans", "Seas & passages", "Continents", "Regions"] as const).map((group) => (
                     <optgroup key={group} label={group}>
                       {strait.theaters
                         .filter((t) => t.group === group)

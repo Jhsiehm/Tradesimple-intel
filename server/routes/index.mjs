@@ -1,4 +1,5 @@
 import { handlers as research } from "./research.mjs";
+import { warmStartupGroup } from "./startup.mjs";
 import { handlers as policy } from "./policy.mjs";
 import { handlers as workflows } from "./workflows.mjs";
 import { createRouter } from "../router.mjs";
@@ -19,6 +20,7 @@ import { handlers as live } from "./live.mjs";
 export { MANIFEST };
 
 export const handlers = {
+  startup: (ctx) => warmStartupGroup(ctx, handlers),
   ...research,
   ...policy,
   ...workflows,

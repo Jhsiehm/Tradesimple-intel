@@ -1,5 +1,6 @@
 import { Fragment, StrictMode, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
+import { LoadingScreen } from "./auth/LoadingScreen";
 const App = lazy(() => import("./App").then((m) => ({ default: m.App })));
 const CloudApp = lazy(() => import("./auth/TerminalGate").then((m) => ({ default: m.TerminalGate })));
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -37,7 +38,7 @@ const Root = import.meta.env.VITE_CLOUD === "1" || location.pathname === "/sign-
 createRoot(document.getElementById("root")!).render(
   <Root>
     {import.meta.env.VITE_CLOUD === "1" || location.pathname === "/sign-in" ? (
-      <Suspense fallback={<p role="status">Opening TradeSimple…</p>}>
+      <Suspense fallback={<LoadingScreen phase="Loading your secure terminal" />}>
         <CloudApp />
       </Suspense>
     ) : PalettePreview && location.hash === "#palette" ? (

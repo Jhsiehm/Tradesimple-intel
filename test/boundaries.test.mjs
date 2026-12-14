@@ -116,7 +116,7 @@ test("server routes never fetch; feeds, domain and parsers never write responses
     [/^server\/(routes\/|router\.mjs$)/, /\bfetch\w*\s*\(|lib\/http\.mjs/, "network call in a route"],
     [
       /^server\/(feeds|domain|parsers)\//,
-      /\b(send|sendJson|reply)\s*\(|\bres\.(end|writeHead)\b|router\.mjs|\/routes\//,
+      /(?<!\.)\b(send|sendJson|reply)\s*\(|\bres\.(end|writeHead|send)\b|router\.mjs|\/routes\//,
       "HTTP response outside routes",
     ],
     [/^server\/parsers\//, /\bfetch\w*\s*\(|lib\/(http|db|cache)\.mjs|feeds\//, "I/O in a parser"],

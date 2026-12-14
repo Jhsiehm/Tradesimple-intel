@@ -3,6 +3,7 @@
  * renaming one orphans the old rows and forces a refetch.
  */
 export const KEY = {
+  aisWorld: "ais:world:v1",
   weatherSlow: "weather:gdacs-slow:v1",
   weatherQuakes: "weather:usgs:v1",
   weatherDisasters: "weather:gdacs:v1",

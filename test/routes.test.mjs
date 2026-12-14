@@ -56,6 +56,7 @@ after(async () => {
 
 /** [sample url, status, keys] — keys are the sorted top-level JSON keys, or a content type for non-JSON. */
 export const SMOKE = [
+  ["/api/startup?group=unknown", 200, "checks,error,ok"],
   ["/api/congress/bills/hr-119-1/text", 500, "error,ok"],
   ["/api/research/investigations", 200, "capabilities,items,ok"],
   ["/api/research/investigations/inv_0000", 404, "error,ok"],
@@ -258,7 +259,7 @@ export const SMOKE = [
   ["/api/corporate/earnings/AAPL", 500, "error,ok"],
   ["/api/corporate/pac/ZZ-Q", 404, "error,ok"],
   ["/api/strait/news", 500, "error,ok"],
-  ["/api/strait/ais", 200, "asOf,items,latency,ok,source"],
+  ["/api/strait/ais", 200, "asOf,error,items,latency,ok,source"],
   ["/api/earth/imagery", 200, "asOf,layers,ok"],
   ["/api/earth/live", 500, "error,ok"],
   ["/api/earth/lanes", 500, "error,ok"],
