@@ -1,0 +1,59 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build:cloud",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/x.mjs": {
+      "maxDuration": 60
+    },
+    "api/cloud/ask.mjs": {
+      "maxDuration": 60
+    },
+    "api/terminal.mjs": {
+      "maxDuration": 300,
+      "includeFiles": "{server,shared,data,scripts,node_modules/unpdf}/**"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/connections/x",
+      "destination": "/api/x?action=status"
+    },
+    {
+      "source": "/api/connections/x/:action*",
+      "destination": "/api/x?action=:action*"
+    },
+    {
+      "source": "/api/:route*",
+      "destination": "/api/terminal?__terminal=:route*"
+    },
+    {
+      "source": "/geo/:file*",
+      "destination": "/public-geo/:file*"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+.bill-reader {
+  margin-block: 20px;
+  border-block: 1px solid var(--line, #5555);
+  padding-block: 16px;
+}
+.bill-reader label {
+  display: grid;
+  gap: 6px;
+  margin-block: 12px;
+}
+.bill-reader select,
+.bill-reader input {
+  width: 100%;
+  min-width: 0;
+}
+.bill-reader-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-block: 10px;
+}
+.bill-reader-pages {
+  max-height: 65vh;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--line, #5555);
+}
+.bill-reader-pages p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+.bill-reader-pages mark {
+  background: #ffdc80;
+  color: #222;
+}
+.bill-reader-pages mark[aria-current="true"] {
+  background: #ff9e45;
+  outline: 2px solid currentColor;
+}
+.bill-reader-pdf {
+  width: 100%;
+  height: 65vh;
+  border: 0;
+}

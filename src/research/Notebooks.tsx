@@ -168,8 +168,10 @@ export function Notebooks() {
     <section className="research-content research-notebooks">
       <h2>Research notebooks</h2>
       <p>
-        Connect hypotheses, evidence, conclusions, and next steps. Every save preserves a revision. This local registry
-        does not provide team identity or permissions.
+        Connect hypotheses, evidence, conclusions, and next steps. Every save preserves a revision.{" "}
+        {import.meta.env.VITE_CLOUD === "1"
+          ? "Saved privately to your signed-in account."
+          : "This local registry does not provide team identity or permissions."}
       </p>
       <div className="research-mapping">
         <label>

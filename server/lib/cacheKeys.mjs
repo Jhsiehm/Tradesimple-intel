@@ -20,9 +20,9 @@ export const KEY = {
 
   // Disclosures and positions
   ptr: "ptr:v1",
-  posCongress: "pos:congress:v5",
+  posCongress: "pos:congress:v7",
   clerkIndex: (year) => `clerk:index:${year}`,
-  ptrDoc: (docId) => `ptr:doc:v2:${docId}`,
+  ptrDoc: (docId) => `ptr:doc:v3:${docId}`,
   efdPtr: (href) => `efd:ptr:${href}`,
   posInsiders: (core) => `pos:insiders:v5:${core}`,
   secSubs: (cik) => `sec:subs:v3:${cik}`,

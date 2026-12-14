@@ -10,7 +10,7 @@ import { HOUR, MONTH } from "../../lib/time.mjs";
 import { pool } from "../../lib/pool.mjs";
 import { BROWSER_UA } from "../../lib/ua.mjs";
 import { KEY } from "../../lib/cacheKeys.mjs";
-import { roster } from "../../roster.mjs";
+import { disclosureRoster, roster } from "../../roster.mjs";
 import { parsePtrPdf } from "../../parsers/ptr.mjs";
 import { parseEfd } from "../../parsers/efd.mjs";
 import { isoDate, lagDays, usDate } from "../../parsers/dates.mjs";
@@ -18,8 +18,8 @@ import { dedupeDisclosures } from "../../../shared/disclosures.mjs";
 
 const execFileAsync = promisify(execFile);
 
-/** Disclosures are backfilled to the start of the 119th Congress. */
-const TRADES_FROM = "2025-01-03";
+/** Enumerate available electronic PTR history from the STOCK Act era. */
+export const TRADES_FROM = "2012-01-01";
 
 /** Reports parsed before the first response; the rest stream in behind it. */
 const HEAD_REPORTS = 110;
@@ -89,11 +89,33 @@ export function refreshCongress(db) {
 
 async function buildTrades(db, publish) {
   const tickers = new Set(listTickers(db).map((t) => t.symbol));
-  const people = await roster(db).catch(() => ({ items: [] }));
   const errors = [];
+  const previous = db
+    .prepare("SELECT body FROM cache WHERE key IN (?, ?, ?) ORDER BY stored_at DESC")
+    .all(KEY.posCongress, "pos:congress:v6", "pos:congress:v5");
+  const retained = previous.flatMap((row) => {
+    try {
+      return [JSON.parse(row.body)];
+    } catch {
+      return [];
+    }
+  });
+  const fallback = (chamber, target) => {
+    const snapshot = retained.find((value) => value.items?.some((row) => row.chamber === chamber));
+    const old = (snapshot?.items || []).filter((row) => row.chamber === chamber);
+    target.push(...old.map((row) => ({ ...row, retainedAsOf: row.retainedAsOf || snapshot.asOf })));
+    if (old.length)
+      errors.push(
+        `${chamber}: retaining ${old.length} previously collected transactions; see retainedAsOf on each row. This source is stale and current coverage is unverified.`,
+      );
+  };
+  const people = await disclosureRoster(db).catch((error) => {
+    errors.push(`Historical member registry unavailable: ${error.message}`);
+    return roster(db).catch(() => ({ items: [] }));
+  });
   const progress = {
-    house: { parsed: 0, total: 0, paper: 0, failed: 0, indexFailures: [], done: false },
-    senate: { parsed: 0, total: 0, paper: 0, failed: 0, done: false },
+    house: { parsed: 0, total: 0, paper: 0, failed: 0, empty: 0, indexFailures: [], done: false },
+    senate: { parsed: 0, total: 0, paper: 0, failed: 0, empty: 0, done: false },
   };
   const house = [];
   const senate = [];
@@ -115,6 +137,15 @@ async function buildTrades(db, publish) {
       );
     if (h.failed || s.failed)
       notes.push(`${h.failed} House and ${s.failed} Senate reports could not be read this run.`);
+    if (h.empty || s.empty)
+      notes.push(
+        `${h.empty} House and ${s.empty} Senate reports returned no recognized transactions; these are not evidence of no trading.`,
+      );
+    const unmatched = items.filter((row) => !row.bioguide).length;
+    if (unmatched)
+      notes.push(
+        `${unmatched} transactions could not be matched unambiguously to a member and remain under the filing name.`,
+      );
     const { merged, revised, byChamber } = deduped.stats;
     return {
       ok: items.length > 0,
@@ -122,6 +153,19 @@ async function buildTrades(db, publish) {
       asOf: new Date().toISOString(),
       building,
       from: TRADES_FROM,
+      coverage: {
+        requestedFrom: TRADES_FROM,
+        earliestFiled:
+          items
+            .map((row) => row.filed)
+            .filter(Boolean)
+            .sort()[0] || null,
+        matchedMembers: new Set(items.map((row) => row.bioguide).filter(Boolean)).size,
+        registryMembers: new Set(people.items.map((row) => row.bioguide)).size,
+        unmatchedTransactions: unmatched,
+        complete: false,
+        note: "All available filing indexes are requested. No recognized trades does not mean a member made no trades. Scanned reports require OCR; failed indexes and unmatched names leave gaps.",
+      },
       progress: structuredClone(progress),
       latency: `STOCK Act allows up to 45 days from trade to filing. ${building ? "Backfilling: " : ""}Parsed ${h.parsed} of ${h.total} electronic House and ${s.parsed} of ${s.total} Senate reports filed since ${TRADES_FROM}. Lag is filed date minus trade date. Senate amendments keep the original report date and list the amendment date separately. A trade listed in more than one report counts once (${merged} repeat rows folded: ${byChamber.senate || 0} Senate amendment, ${byChamber.house || 0} House; ${revised} take amended values); \`public\` is the earliest date it was disclosed, or the amendment date for a trade only in an amendment.`,
       dedupe: deduped.stats,
@@ -148,6 +192,7 @@ async function buildTrades(db, publish) {
     houseTrades(db, people.items, progress.house, house, tick)
       .catch((err) => {
         errors.push(`House Clerk: ${err.message}`);
+        fallback("house", house);
       })
       .finally(() => {
         progress.house.done = true;
@@ -156,6 +201,7 @@ async function buildTrades(db, publish) {
     senateTrades(db, people.items, progress.senate, senate, tick)
       .catch((err) => {
         errors.push(`Senate eFD: ${err.message}`);
+        fallback("senate", senate);
       })
       .finally(() => {
         progress.senate.done = true;
@@ -208,11 +254,10 @@ async function houseTrades(db, people, progress, rows, tick) {
       return;
     }
     progress.parsed += 1;
+    if (!lines.length) progress.empty += 1;
     const state = filing.district.slice(0, 2);
     const num = String(Number(filing.district.slice(2)) || 0);
-    const member =
-      house.find((p) => p.state === state && String(Number(p.district) || 0) === num) ||
-      house.find((p) => p.last.toLowerCase() === filing.last.toLowerCase() && p.state === state);
+    const member = matchDisclosureMember(house, { first: filing.first, last: filing.last, state });
     const filed = isoDate(filing.filed);
     const link = `https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/${filing.year}/${filing.docId}.pdf`;
     lines.forEach((line, i) => {
@@ -227,6 +272,7 @@ async function houseTrades(db, people, progress, rows, tick) {
         symbol: line.symbol,
         ...(line.sourceDocument ? { sourceDocument: line.sourceDocument } : {}),
         asset: line.asset,
+        ...(line.assetIdentifier ? { assetIdentifier: line.assetIdentifier } : {}),
         assetType: line.assetType,
         owner: line.owner,
         side: line.side,
@@ -274,7 +320,7 @@ export async function ptrLines(db, filing, { read = fetchBytes } = {}) {
 async function efdReportList(session) {
   const [y, m, d] = TRADES_FROM.split("-");
   const out = [];
-  for (let start = 0; start < 5000; start += 100) {
+  for (let start = 0; start < 100000; start += 100) {
     const body = new URLSearchParams({
       start: String(start),
       length: "100",
@@ -307,9 +353,16 @@ async function efdReportList(session) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const page = await res.json();
     out.push(...(page.data || []));
-    if (!page.data?.length || out.length >= Number(page.recordsFiltered ?? page.recordsTotal ?? 0)) break;
+    if (!Array.isArray(page.data)) throw new Error("Invalid Senate filing index response");
+    const total = Number(page.recordsFiltered ?? page.recordsTotal);
+    if (
+      !page.data.length ||
+      (Number.isFinite(total) && out.length >= total) ||
+      (!Number.isFinite(total) && page.data.length < 100)
+    )
+      return out;
   }
-  return out;
+  throw new Error("Senate filing index exceeded pagination safety limit; coverage is incomplete");
 }
 
 async function senateTrades(db, people, progress, rows, tick) {
@@ -360,14 +413,11 @@ async function senateTrades(db, people, progress, rows, tick) {
       return;
     }
     progress.parsed += 1;
+    if (!lines.length) progress.empty += 1;
     const last = report.last.split(",")[0].trim().toLowerCase();
-    const member =
-      senators.find(
-        (p) => p.last.toLowerCase() === last && p.first[0]?.toLowerCase() === report.first.trim()[0]?.toLowerCase(),
-      ) || senators.find((p) => p.last.toLowerCase() === last);
+    const member = matchDisclosureMember(senators, { first: report.first, last });
     const filed = isoDate(report.filed);
     lines.forEach((line, i) => {
-      if (!line.symbol) return;
       rows.push({
         id: `s-${report.href.split("/").filter(Boolean).pop()}-${i}`,
         chamber: "senate",
@@ -379,6 +429,7 @@ async function senateTrades(db, people, progress, rows, tick) {
         symbol: line.symbol,
         ...(line.sourceDocument ? { sourceDocument: line.sourceDocument } : {}),
         asset: line.asset,
+        ...(line.assetIdentifier ? { assetIdentifier: line.assetIdentifier } : {}),
         assetType: line.assetType,
         owner: line.owner,
         side: line.side,
@@ -455,4 +506,22 @@ export async function efdLines(db, href, session, { read = fetchText } = {}) {
 export async function memberTrades(db, bioguide) {
   const res = await congressTrades(db).catch(() => ({ items: [] }));
   return (res.items || []).filter((r) => r.bioguide === bioguide);
+}
+
+/** Never attribute a predecessor's filing to the current occupant of their seat. Ambiguous names stay unmatched. */
+export function matchDisclosureMember(people, filing) {
+  const normalize = (value) =>
+    String(value || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z]/g, "");
+  const candidates = people.filter(
+    (p) => normalize(p.last) === normalize(filing.last) && (!filing.state || p.state === filing.state),
+  );
+  const first = normalize(String(filing.first || "").replace(/^(hon|dr|mr|mrs|ms)\.?\s+/i, ""));
+  const exact = candidates.filter((p) =>
+    [p.first, p.nickname].filter(Boolean).some((n) => first.startsWith(normalize(n))),
+  );
+  return exact.length === 1 ? exact[0] : undefined;
 }

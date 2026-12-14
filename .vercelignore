@@ -1,0 +1,12 @@
+.env*
+.git
+data/*.sqlite*
+data/*.db*
+artifacts
+demo
+dist-demo
+node_modules
+test
+docs
+supabase
+*.sqlite*

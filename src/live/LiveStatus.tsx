@@ -5,7 +5,7 @@ import { markLiveSeen, useLive } from "./stream";
 import "./live.css";
 
 const LINK: Record<string, string> = {
-  off: "demo · no live feed",
+  off: import.meta.env.VITE_CLOUD === "1" ? "on-demand feeds" : "demo · no live feed",
   paused: "paused in background",
   connecting: "connecting…",
   open: "live",
@@ -52,7 +52,12 @@ export function LiveStatus() {
             : "Server-sent events from the local API; reconnects after restarts."
         }
       >
-        <i /> {live.poller === "off" ? "poller off" : LINK[live.link]}
+        <i />{" "}
+        {import.meta.env.VITE_CLOUD === "1"
+          ? "on-demand feeds"
+          : live.poller === "off"
+            ? "poller off"
+            : LINK[live.link]}
         {failing ? ` · ${failing} failing` : ""}
       </span>
       {live.checks.map((c) => {

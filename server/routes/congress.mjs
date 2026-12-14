@@ -1,3 +1,4 @@
+import { billText } from "../domain/congress/billText.mjs";
 import { billsWithVotes, billRolls } from "../votemap.mjs";
 import {
   billDetail,
@@ -19,6 +20,7 @@ import { memberTrades } from "../positions.mjs";
 import { leadersBoard } from "../domain/leaders.mjs";
 
 export const handlers = {
+  "congress.billText": ({ db, params, query }) => billText(db, params.id, query.str("version")),
   "congress.bills": ({ db }) => billsWithVotes(db),
   "congress.billRolls": ({ db, params }) => billRolls(db, decodeURIComponent(params.id)),
   "congress.billVote": ({ db, params, query }) => billVote(db, decodeURIComponent(params.id), query.chamber()),

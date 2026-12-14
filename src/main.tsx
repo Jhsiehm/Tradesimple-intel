@@ -1,6 +1,7 @@
-import { StrictMode, lazy, Suspense } from "react";
+import { Fragment, StrictMode, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { App } from "./App";
+const App = lazy(() => import("./App").then((m) => ({ default: m.App })));
+const CloudApp = lazy(() => import("./auth/TerminalGate").then((m) => ({ default: m.TerminalGate })));
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./styles.css";
 import "./theme/chroma.css";
@@ -32,9 +33,14 @@ if (IconSheet)
     if (e.newURL.endsWith("#icons") || e.oldURL.endsWith("#icons")) location.reload();
   });
 
+const Root = import.meta.env.VITE_CLOUD === "1" || location.pathname === "/sign-in" ? Fragment : StrictMode;
 createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    {PalettePreview && location.hash === "#palette" ? (
+  <Root>
+    {import.meta.env.VITE_CLOUD === "1" || location.pathname === "/sign-in" ? (
+      <Suspense fallback={<p role="status">Opening TradeSimple…</p>}>
+        <CloudApp />
+      </Suspense>
+    ) : PalettePreview && location.hash === "#palette" ? (
       <Suspense fallback={null}>
         <PalettePreview />
       </Suspense>
@@ -47,7 +53,9 @@ createRoot(document.getElementById("root")!).render(
         <IconSheet />
       </Suspense>
     ) : (
-      <App />
+      <Suspense fallback={null}>
+        <App />
+      </Suspense>
     )}
-  </StrictMode>,
+  </Root>,
 );

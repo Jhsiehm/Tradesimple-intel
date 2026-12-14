@@ -337,7 +337,8 @@ test("congress_leaders passes the window and waits for prices; its result leads 
   assert.deepEqual(seen[1], ["congress.leaders", "wait=1"], "no window: all available");
 });
 
-test("congress_feed takes a starting window; insiders are cut to a filing-date window and say what they cover", async () => {
+test("congress_feed takes a starting window; insiders are cut to a filing-date window and say what they cover", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date("2026-10-09T16:00:00Z") });
   const seen = [];
   await TOOLS.find((t) => t.name === "congress_feed").run({}, { days: 30 }, async (_d, id, _p, q) => {
     seen.push([id, q]);

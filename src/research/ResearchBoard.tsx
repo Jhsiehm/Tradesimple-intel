@@ -96,7 +96,7 @@ export function ResearchBoard({
       empty: "Inspect saved experiments in the center board.",
       items: [],
       status: {
-        source: "Local research registry",
+        source: import.meta.env.VITE_CLOUD === "1" ? "Private account research" : "Local research registry",
         asOf: selected?.createdAt || "",
         latency: "Frozen snapshots; original feed timing is preserved per run.",
       },

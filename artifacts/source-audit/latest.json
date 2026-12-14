@@ -1,0 +1,534 @@
+{
+  "checkedAt": "2026-10-30T07:31:19.525Z",
+  "results": [
+    {
+      "path": "/api/congress/votes?chamber=house",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "Congress.gov",
+      "asOf": "2026-10-30T07:31:12.697Z",
+      "count": 24,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/congress/committees",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "unitedstates/congress-legislators",
+      "asOf": "2026-10-30T06:57:58.198Z",
+      "count": 49,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/tickers",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "count": 1500,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/markets/supply",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "count": 38,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/strait/theaters",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "count": 14,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/geo/states.geojson",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/geo/cd119.geojson",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/markets/politicians",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "House Clerk PTR PDFs · Senate eFD PTRs",
+      "asOf": "2026-10-30T07:30:53.341Z",
+      "count": 28639,
+      "error": "",
+      "errors": [
+        "Senate eFD: HTTP 403",
+        "2460 House and 0 Senate reports since 2012-01-01 are scanned paper filings and are not parsed.",
+        "3253 House and 0 Senate reports returned no recognized transactions; these are not evidence of no trading.",
+        "2337 transactions could not be matched unambiguously to a member and remain under the filing name."
+      ],
+      "progress": {
+        "house": {
+          "parsed": 5972,
+          "total": 5972,
+          "paper": 2460,
+          "failed": 0,
+          "empty": 3253,
+          "indexFailures": [],
+          "done": true
+        },
+        "senate": {
+          "parsed": 0,
+          "total": 0,
+          "paper": 0,
+          "failed": 0,
+          "empty": 0,
+          "done": true
+        }
+      }
+    },
+    {
+      "path": "/api/congress/votes?chamber=senate",
+      "status": 500,
+      "ok": false,
+      "building": false,
+      "error": "HTTP 403",
+      "errors": []
+    },
+    {
+      "path": "/api/sites",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "Curated district registry",
+      "asOf": null,
+      "count": 32,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/congress/calendar",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "Congress.gov committee meetings",
+      "asOf": "2026-10-30T07:31:13.450Z",
+      "count": 80,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/congress/roster",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "unitedstates/congress-legislators",
+      "asOf": "2026-10-30T04:08:54.627Z",
+      "count": 539,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/contracts/feed?sort=recent&days=30",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "USAspending.gov prime contract transactions",
+      "asOf": "2026-10-30T07:29:38.815Z",
+      "count": 100,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/contracts/feed?sort=largest&days=30",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "USAspending.gov prime contract transactions",
+      "asOf": "2026-10-30T07:29:38.824Z",
+      "count": 100,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/contracts/board",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "USAspending.gov prime contract obligations · SEC XBRL revenue",
+      "asOf": "2026-10-30T05:11:02.260Z",
+      "count": 200,
+      "error": "",
+      "errors": [],
+      "progress": {
+        "done": 200,
+        "total": 200,
+        "failed": 0
+      }
+    },
+    {
+      "path": "/api/contracts/dod",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "War.gov (Department of Defense) daily contract announcements",
+      "asOf": "2026-10-30T07:28:20.909Z",
+      "count": 20,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/congress/leaders",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "Disclosures: House Clerk PTRs · Senate eFD. Prices: Yahoo Finance daily adjusted closes.",
+      "asOf": "2026-10-30T07:31:13.790Z",
+      "error": "",
+      "errors": [],
+      "progress": {
+        "done": 0,
+        "total": 0,
+        "fetched": 0,
+        "failed": 0,
+        "startedAt": null,
+        "finishedAt": null,
+        "running": false,
+        "priced": 0,
+        "scored": 0,
+        "lastClose": null
+      }
+    },
+    {
+      "path": "/api/congress/feed",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "House Clerk PTR PDFs · Senate eFD PTRs",
+      "asOf": "2026-10-30T07:30:53.341Z",
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/markets/shorts",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "FINRA consolidated short interest",
+      "asOf": "2026-10-30T07:09:20.235Z",
+      "count": 400,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/markets/insiders",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "SEC EDGAR Form 4 (issuer submissions)",
+      "asOf": "2026-10-30T07:08:47.992Z",
+      "count": 1635,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/markets/whales",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "SEC EDGAR 13F-HR information tables",
+      "asOf": "2026-10-30T05:04:38.189Z",
+      "count": 6547,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/news",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "44 RSS wires",
+      "asOf": "2026-10-30T07:29:41.026Z",
+      "count": 700,
+      "error": "",
+      "errors": [
+        "Bangkok Post: HTTP 503"
+      ]
+    },
+    {
+      "path": "/api/markets/globals",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "Yahoo Finance chart (indices, ETFs, ADRs, local lines, USD FX legs)",
+      "asOf": "2026-10-30T07:29:50.334Z",
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/news/xpulse",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "trends24.in (hourly snapshots of X trending topics) · curated account list",
+      "asOf": "2026-10-30T07:18:23.512Z",
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/news/x",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "Bluesky public AppView (same outlets as their X accounts) · Truth Social via trumpstruth.org · X trending via trends24.in",
+      "asOf": "2026-10-30T07:29:40.623Z",
+      "count": 284,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/markets/positions",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "House Clerk · Senate eFD · SEC Form 4 · SEC 13F · FINRA",
+      "asOf": "2026-10-30T07:31:18.847Z",
+      "count": 3178,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/markets/board",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "Nasdaq stock screener (all US listings, one call)",
+      "asOf": "2026-10-30T07:29:40.894Z",
+      "count": 1495,
+      "error": "ACA,IBOC,MSGS,PSKY,WBD",
+      "errors": []
+    },
+    {
+      "path": "/api/congress/bills",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "Congress.gov",
+      "asOf": "2026-10-30T07:31:18.926Z",
+      "count": 250,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/markets/chart?symbol=SPY&span=1d",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "Yahoo Finance chart",
+      "asOf": "2026-10-29T20:00:00.000Z",
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/fx/board",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "Yahoo Finance chart (CCY and ICE DXY)",
+      "asOf": "2026-10-30T07:29:46.000Z",
+      "count": 25,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/crypto/board",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "Yahoo Finance chart · CoinGecko markets",
+      "asOf": "2026-10-30T07:29:44.000Z",
+      "count": 18,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/macro/strip",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "FRED (St. Louis Fed) · Federal Reserve · Nasdaq economic calendar",
+      "asOf": "2026-10-30T07:29:42.969Z",
+      "count": 12,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/macro/fomc",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "Federal Reserve FOMC calendar · FRED DFEDTARU",
+      "asOf": "2026-10-29T12:00:01.355Z",
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/calendar/macro?back=0&ahead=14",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "Nasdaq economic calendar",
+      "asOf": "2026-10-30T07:31:18.932Z",
+      "count": 173,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/calendar/macro?back=10&ahead=35",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "Nasdaq economic calendar",
+      "asOf": "2026-10-30T07:31:18.936Z",
+      "count": 345,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/calendar/earnings",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "Nasdaq earnings calendar",
+      "asOf": "2026-10-30T07:31:18.963Z",
+      "count": 1250,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/alerts?late=all",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "asOf": "2026-10-30T07:31:19.035Z",
+      "count": 206,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/calendar/pacs",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "FEC bulk data (committee master, candidate master, committee-to-candidate contributions)",
+      "asOf": "2026-10-30T07:28:58.767Z",
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/markets/events?symbol=SPY",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "Federal Reserve FOMC · Nasdaq economic calendar",
+      "asOf": "2026-10-30T07:31:19.457Z",
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/strait/ais",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "AISStream",
+      "asOf": "2026-10-30T07:31:19.466Z",
+      "count": 0,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/earth/imagery",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "asOf": "2026-10-30T07:29:46.431Z",
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/strait/news",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "GDELT",
+      "asOf": "2026-10-30T07:29:58.097Z",
+      "count": 8,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/calendar/lobbying",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "LDA.gov",
+      "asOf": "2026-10-30T07:29:38.249Z",
+      "count": 400,
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/congress/bills/hr-119-1",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "Congress.gov",
+      "asOf": "2026-09-19T23:26:15Z",
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/earth/live",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "NASA GIBS WMTS capabilities",
+      "asOf": "2026-10-30T07:29:46.928Z",
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/earth/lanes",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "source": "CIA Map of the World's Oceans (2012), georeferenced by newzealandpaul/Shipping-Lanes",
+      "asOf": "2012 chart · reference routes, not live traffic",
+      "error": "",
+      "errors": []
+    },
+    {
+      "path": "/api/congress/bills/hr-119-1/text",
+      "status": 200,
+      "ok": true,
+      "building": false,
+      "error": "",
+      "errors": []
+    }
+  ],
+  "note": "Application route audit can include cached responses. Completed before the non-ticker PTR parser correction; not proof of final archive completeness."
+}

@@ -15,3 +15,5 @@ data/bot-state.json
 
 data/research.sqlite
 data/research.sqlite-*
+.vercel
+.env*

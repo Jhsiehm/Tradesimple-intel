@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AccountSettings } from "../auth/AccountSettings";
 import { DEMO } from "../lib/api";
 
 /** "Sign out" in the top bar, only on a hosted copy with sign-in on (GET /api/session says `auth`). A plain form post. */
@@ -17,6 +18,7 @@ export function SignOut() {
       cancel = true;
     };
   }, []);
+  if (import.meta.env.VITE_CLOUD === "1") return <AccountSettings />;
   if (!show) return null;
   return (
     <form method="post" action="/logout" className="signout">

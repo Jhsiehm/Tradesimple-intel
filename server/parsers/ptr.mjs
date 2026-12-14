@@ -1,10 +1,9 @@
-import { extractText, getDocumentProxy } from "unpdf";
+import { extractText } from "unpdf";
 import { isoDate } from "./dates.mjs";
 
 /** Transaction lines from an electronic House PTR PDF. */
 export async function parsePtrPdf(bytes) {
-  const pdf = await getDocumentProxy(bytes);
-  const { text } = await extractText(pdf, { mergePages: true });
+  const { text } = await extractText(bytes, { mergePages: true });
   return parsePtr(text);
 }
 
@@ -14,7 +13,7 @@ const PTR_NOISE =
 export function parsePtr(raw) {
   const text = String(raw || "").replace(/[^\x20-\x7E\n]/g, " ");
   const re =
-    /\(([A-Z][A-Z0-9.\-]{0,7})\)\s*\[([A-Z]{2})\]\s+(P|S\s*\(partial\)|S|E)\s+(\d{2}\/\d{2}\/\d{4})\s+(\d{2}\/\d{2}\/\d{4})\s+(\$[\d,]+\s*-\s*\$[\d,]+|Over \$[\d,]+|\$[\d,]+)/g;
+    /(?:\(([A-Z0-9][A-Z0-9.\-]{0,11})\)\s*)?\[([A-Z]{2})\]\s+(P|S\s*\(partial\)|S|E)\s+(\d{2}\/\d{2}\/\d{4})\s+(\d{2}\/\d{2}\/\d{4})\s+(\$[\d,]+\s*-\s*\$[\d,]+|Over \$[\d,]+|\$[\d,]+)/g;
   const lines = [];
   let prev = 0;
   let m;
@@ -38,7 +37,8 @@ export function parsePtr(raw) {
     const type = m[3].replace(/\s+/g, " ");
     const amount = m[6].replace(/\s+/g, " ");
     lines.push({
-      symbol: m[1].replace(/\.$/, ""),
+      symbol: /^[A-Z][A-Z0-9.\-]{0,7}$/.test(m[1] || "") ? m[1].replace(/\.$/, "") : "",
+      ...(m[1] ? { assetIdentifier: m[1] } : {}),
       assetType: m[2],
       asset: asset.replace(/\s*-\s*$/, "").slice(0, 90),
       owner: ownerHit ? ownerName(ownerHit[1]) : "Self",

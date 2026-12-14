@@ -135,3 +135,33 @@ function partyCode(value) {
   if (v.startsWith("republican")) return "R";
   return v ? "I" : "";
 }
+
+/** Identity registry includes former members and each chamber/state they served in. */
+export async function disclosureRoster(db) {
+  const key = "roster:disclosures:v1";
+  const hit = readCache(db, key);
+  if (hit) return hit;
+  const lists = await Promise.all(
+    ["current", "historical"].map((kind) => fetchJson(`${BASE}/legislators-${kind}.json`, {}, 60000)),
+  );
+  const identities = new Map();
+  for (const person of lists.flat())
+    for (const term of person.terms || []) {
+      if (term.end < "2012-01-01") continue;
+      const chamber = term.type === "sen" ? "senate" : "house";
+      const row = {
+        bioguide: person.id.bioguide,
+        first: person.name.first,
+        last: person.name.last,
+        nickname: person.name.nickname,
+        name: person.name.official_full || `${person.name.first} ${person.name.last}`,
+        chamber,
+        state: term.state,
+        party: partyCode(term.party),
+      };
+      identities.set(`${row.bioguide}:${chamber}:${term.state}`, row);
+    }
+  const result = { items: [...identities.values()] };
+  writeCache(db, key, result, DAY);
+  return result;
+}
