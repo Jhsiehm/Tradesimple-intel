@@ -20,6 +20,7 @@ test("readiness never labels failed or incomplete feeds as ready", () => {
     { ok: true, error: "quota" },
     { ok: true, errors: ["partial source"] },
     { ok: true, missing: "key" },
+    { ok: true, missing: ["OPENROUTER_API_KEY"] },
   ])
     assert.equal(startupReceipt(body).status, "error");
   for (const body of [
@@ -28,6 +29,7 @@ test("readiness never labels failed or incomplete feeds as ready", () => {
   ])
     assert.equal(startupReceipt(body).status, "pending");
   assert.equal(startupReceipt({ ok: true, items: [] }).status, "ready");
+  assert.equal(startupReceipt({ ok: true, configured: true, missing: [] }).status, "ready");
 });
 test("warm-up aggregates real receipts and rejects arbitrary routes", async () => {
   const context = { query: queryOf(new URLSearchParams("group=research")) };
@@ -39,4 +41,18 @@ test("warm-up aggregates real receipts and rejects arbitrary routes", async () =
   assert.equal(result.checks[0].status, "ready");
   assert.equal(result.checks[1].status, "error");
   assert.equal((await warmStartupGroup({ query: queryOf(new URLSearchParams("group=/api/arbitrary")) }, {})).ok, false);
+});
+test("a slow source remains pending and can resume on the next batch", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const task = warmStartupGroup(
+    { query: queryOf(new URLSearchParams("group=research")) },
+    {
+      "research.notebooks": () => new Promise(() => {}),
+    },
+  );
+  t.mock.timers.tick(45000);
+  const result = await task;
+  assert.equal(result.ready, false);
+  assert.equal(result.checks[0].status, "pending");
+  assert.match(result.checks[0].message, /retry automatically/);
 });

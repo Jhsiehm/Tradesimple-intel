@@ -13,12 +13,21 @@ export async function warmStartupGroup(ctx, handlers) {
         const body = await Promise.race([
           handler({ ...ctx, url, params: {}, query: queryOf(url.searchParams) }),
           new Promise((_, reject) => {
-            timer = setTimeout(() => reject(Error("Feed preparation exceeded 45 seconds. Retry this feed.")), 45000);
+            timer = setTimeout(() => {
+              const error = Error("Still preparing source data. The next batch will retry automatically.");
+              error.name = "StartupPending";
+              reject(error);
+            }, 45000);
           }),
         ]);
         return { id, path, ...startupReceipt(body), source: body?.source || "", asOf: body?.asOf || "" };
       } catch (error) {
-        return { id, path, status: "error", message: error.message || "Feed could not load." };
+        return {
+          id,
+          path,
+          status: error.name === "StartupPending" ? "pending" : "error",
+          message: error.message || "Feed could not load.",
+        };
       } finally {
         clearTimeout(timer);
       }

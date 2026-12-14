@@ -59,7 +59,8 @@ export default async function handler(req, res) {
     if (url.pathname === "/api/live/stream") return json(res, 204, {});
     if (url.pathname === "/api/health") return json(res, 200, { ok: true });
     const mutation = !["GET", "HEAD"].includes(req.method);
-    if (mutation) {
+    const exclusiveCheckpoint = mutation || url.pathname === "/api/startup";
+    if (exclusiveCheckpoint) {
       lease = crypto.randomUUID();
       if (!(await store.rpc("claim_terminal_write", { token: lease })))
         return json(res, 409, { ok: false, error: "Another account action is still saving. Please retry shortly." });
@@ -116,7 +117,7 @@ export default async function handler(req, res) {
       new_path: nextPath,
       token: lease,
     });
-    if (!saved && mutation) throw Error("Account changed while saving. Please retry this action.");
+    if (!saved && exclusiveCheckpoint) throw Error("Account changed while saving. Please retry this action.");
     if (!saved) await store.request("/storage/v1/object/terminal-state/" + nextPath, { method: "DELETE" });
     else if (state.object_path)
       await store

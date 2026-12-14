@@ -96,11 +96,11 @@ export const STARTUP_GROUPS = [
   },
 ];
 export function startupReceipt(body) {
-  if (!body || body.ok === false || body.error || body.missing)
+  const missing = Array.isArray(body?.missing) ? body.missing.filter(Boolean).join(", ") : body?.missing || "";
+  if (!body || body.ok === false || body.error || missing)
     return {
       status: "error",
-      message:
-        body?.error || (body?.missing ? "Provider configuration required: " + body.missing : "Feed unavailable."),
+      message: body?.error || (missing ? "Source data or configuration unavailable: " + missing : "Feed unavailable."),
     };
   if (body.building || body.pending || (body.progress?.total > 0 && Number(body.progress.done) < body.progress.total))
     return { status: "pending", message: "Source data is still being prepared." };
