@@ -23,14 +23,12 @@ export function LoadingScreen({
   checks = [],
   busy = true,
   onRetry,
-  onContinue,
   error = "",
 }: {
   phase?: string;
   checks?: StartupCheck[];
   busy?: boolean;
   onRetry?: () => void;
-  onContinue?: () => void;
   error?: string;
 }) {
   const done = checks.filter((check) => check.status === "ready").length;
@@ -120,11 +118,6 @@ export function LoadingScreen({
               {onRetry && (
                 <button type="button" onClick={onRetry}>
                   Retry unavailable feeds
-                </button>
-              )}
-              {onContinue && (
-                <button type="button" className="loading-secondary" onClick={onContinue}>
-                  Open with unavailable feeds
                 </button>
               )}
             </div>

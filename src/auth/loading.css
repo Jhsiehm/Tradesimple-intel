@@ -1,4 +1,12 @@
 .terminal-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
   min-height: 100dvh;
   background: #020504;
   color: #e7e7da;

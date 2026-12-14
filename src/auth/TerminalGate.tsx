@@ -42,7 +42,6 @@ function AccountTerminal({ userId }: { userId: string }) {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [syncError, setSyncError] = useState("");
-  const [continueWithGaps, setContinueWithGaps] = useState(false);
   const startup = useTerminalStartup(ready);
   useEffect(() => {
     let active = true;
@@ -71,7 +70,7 @@ function AccountTerminal({ userId }: { userId: string }) {
       <LoadingScreen phase="Workspace needs attention" busy={false} error={error} onRetry={() => location.reload()} />
     );
   if (!ready) return <LoadingScreen phase="Restoring your saved research and account settings" />;
-  if (!startup.ready && !continueWithGaps)
+  if (!startup.ready)
     return (
       <LoadingScreen
         phase={
@@ -82,7 +81,6 @@ function AccountTerminal({ userId }: { userId: string }) {
         checks={startup.checks}
         busy={startup.busy}
         onRetry={startup.retry}
-        onContinue={() => setContinueWithGaps(true)}
       />
     );
   return (

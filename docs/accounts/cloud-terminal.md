@@ -19,7 +19,7 @@ Each terminal request runs in an isolated Node process with fresh module globals
 
 ## Startup and maritime coverage
 
-After sign-in, the satellite loading screen restores private state, downloads every main tab interface, and warms the fixed read-only starting feeds in `shared/startup.mjs`. Progress counts completed checks. Incomplete harvests retry automatically; failed feeds remain visible with a retry control. The terminal opens automatically only when every check is ready. A user may explicitly open with unavailable feeds. Entity detail pages, historical computations, AI generations, and map tiles for unvisited areas remain on demand.
+After sign-in, the satellite loading screen restores private state, downloads every main tab interface, and warms the fixed read-only starting feeds in `shared/startup.mjs`. Progress counts completed checks. Incomplete harvests retry automatically; failed feeds remain visible with a retry control. The terminal opens automatically only when every check is ready. There is no bypass: the full-window screen remains until every check is ready. Entity detail pages, historical computations, AI generations, and map tiles for unvisited areas remain on demand.
 
 The Vercel AIS endpoint uses a shared, authenticated-read Supabase snapshot rather than opening one connection per user. Collection uses a global bounding box, includes Class A, Class B and long-range position messages, and retains the newest position per MMSI for at most 20 minutes. A server-only writer credential and leased database functions protect cache updates. Ocean and sea presets filter this shared feed, including regions across the date line. World views cap displayed points with geographic sampling; responses report the full matching count.
 
