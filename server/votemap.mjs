@@ -1,3 +1,4 @@
+import { billCollection } from "./domain/congress/billText.mjs";
 import { cleanText, congressGet, listBills } from "./congress.mjs";
 import { ladderFromActions } from "./geo.mjs";
 import { indexedVotes, indexStatus } from "./timeline.mjs";
@@ -81,8 +82,8 @@ export async function billRolls(db, id) {
       for (const v of indexedVotes(chamber)) if (billKey(v.bill) === key) found.set(v.id, indexRow(chamber, v));
     }
   }
-  const act = await congressGet(db, `/bill/${congress}/${type}/${number}/actions?limit=250`).catch(() => null);
-  for (const action of act?.ok ? act.body.actions || [] : []) {
+  const actions = await billCollection(db, `/bill/${congress}/${type}/${number}/actions`, "actions").catch(() => []);
+  for (const action of actions) {
     for (const rv of action.recordedVotes || []) {
       const blob = `${rv.chamber || ""} ${rv.url || ""}`.toLowerCase();
       const chamber = blob.includes("senate") ? "senate" : blob.includes("house") ? "house" : "";

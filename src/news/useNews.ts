@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { readPreferences } from "../auth/preferences";
 import { api, when } from "../lib/api";
 import type { DrawerModel, ListItem, NewsDesk, StatusLine } from "../types";
 
@@ -51,6 +52,12 @@ const POLL = 5 * 60 * 1000;
 const EDITION_DEMOTE = 12 * 60 * 60 * 1000;
 
 export function useNews(desk: NewsDesk, query: string, selectedId: string | null, active: boolean, region = "all") {
+  const [accountPreferences, setAccountPreferences] = useState(readPreferences);
+  useEffect(() => {
+    const update = () => setAccountPreferences(readPreferences());
+    window.addEventListener("intel:account-preferences", update);
+    return () => window.removeEventListener("intel:account-preferences", update);
+  }, []);
   const [outletIds, setOutletIds] = useState<string[]>([]);
   const [wire, setWire] = useState<Wire | null>(null);
   const [x, setX] = useState<Wire | null>(null);
@@ -73,16 +80,37 @@ export function useNews(desk: NewsDesk, query: string, selectedId: string | null
           setEmpty("Unable to refresh stories. Retrying in 15 seconds.");
           retry = window.setTimeout(load, 15000);
         });
-      api<Wire>("/api/news/x")
+      const social = async () => {
+        if (import.meta.env.VITE_CLOUD) {
+          const connection = await api<{ connected: boolean }>("/api/connections/x");
+          if (connection.connected) {
+            try {
+              return await api<Wire>("/api/connections/x/feed");
+            } catch (error) {
+              return {
+                ok: false,
+                items: [],
+                source: "Your X account",
+                error: error instanceof Error ? error.message : "Your X timeline could not load.",
+                latency: "Open account settings to check your X connection.",
+              } satisfies Wire;
+            }
+          }
+        }
+        return api<Wire>("/api/news/x");
+      };
+      social()
         .then((res) => {
           if (!cancel) setX(res);
         })
         .catch(() => null);
     };
     load();
+    window.addEventListener("intel:x-connection", load);
     const timer = window.setInterval(load, POLL);
     return () => {
       cancel = true;
+      window.removeEventListener("intel:x-connection", load);
       window.clearInterval(timer);
       window.clearTimeout(retry);
     };
@@ -96,11 +124,20 @@ export function useNews(desk: NewsDesk, query: string, selectedId: string | null
 
   const scoped = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const muted = accountPreferences.muteWords
+      .split(",")
+      .map((word) => word.trim().toLowerCase())
+      .filter(Boolean)
+      .slice(0, 20);
     return all
+      .filter(
+        (h) => desk !== "all" || accountPreferences.feedFocus === "all" || h.desk === accountPreferences.feedFocus,
+      )
+      .filter((h) => !muted.some((word) => `${h.title} ${h.source} ${h.summary}`.toLowerCase().includes(word)))
       .filter((h) => desk === "all" || h.desk === desk)
       .filter((h) => region === "all" || h.geo?.region === region)
       .filter((h) => !q || `${h.title} ${h.source} ${h.symbols.join(" ")}`.toLowerCase().includes(q));
-  }, [all, desk, query, region]);
+  }, [all, desk, query, region, accountPreferences]);
 
   const filtered = useMemo(
     () => scoped.filter((h) => !outletIds.length || outletIds.includes(h.feed)),
@@ -167,9 +204,12 @@ export function useNews(desk: NewsDesk, query: string, selectedId: string | null
           { label: "Positions", value: `${symbol} · every filer`, action: `pos:${symbol}` },
         ]),
       ],
-      source: selected.via
-        ? `${selected.via} · ${selected.feed === "truth" ? "trumpstruth.org archive" : "public.api.bsky.app"}`
-        : undefined,
+      source:
+        selected.feed === "personal-x"
+          ? "Your private X following timeline · X API v2"
+          : selected.via
+            ? `${selected.via} · ${selected.feed === "truth" ? "trumpstruth.org archive" : "public.api.bsky.app"}`
+            : undefined,
     };
   }, [selected]);
 
@@ -191,9 +231,11 @@ export function useNews(desk: NewsDesk, query: string, selectedId: string | null
     empty:
       outletIds.length && !filtered.length
         ? "No stories match these outlets and filters. Try All outlets or broaden your filters."
-        : desk === "x" && x?.missing
-          ? "Social feed is not configured. Open source details for setup information."
-          : empty,
+        : desk === "x" && x?.error
+          ? x.error
+          : desk === "x" && x?.missing
+            ? "Social feed is not configured. Open source details for setup information."
+            : empty,
     drawer,
     status,
     wire,

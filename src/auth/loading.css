@@ -1,0 +1,212 @@
+.terminal-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #000;
+  color: #e7e7da;
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+}
+.loading-orbital-visual {
+  position: fixed;
+  inset: 0;
+}
+.loading-brand {
+  position: relative;
+  margin: 28px 36px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  font-weight: 600;
+  pointer-events: none;
+}
+.loading-brand img {
+  width: 25px;
+  height: 25px;
+}
+.loading-brand span {
+  font-weight: 400;
+  color: #b0bdb3;
+  margin-left: -5px;
+}
+.loading-layout {
+  position: relative;
+  margin: max(38vh, 180px) 36px 28px;
+  width: min(410px, calc(100% - 72px));
+  pointer-events: none;
+}
+.loading-content {
+  background: #030705;
+  padding: 24px;
+  pointer-events: auto;
+  max-height: 62vh;
+  overflow: auto;
+  scrollbar-color: #637c70 #030705;
+}
+.loading-content h1 {
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  margin: 0 0 12px;
+  text-wrap: balance;
+}
+.loading-phase {
+  color: #b0bdb3;
+  margin: 0 0 20px;
+  min-height: 21px;
+}
+.loading-progress-line {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.loading-progress-line progress {
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  border: 0;
+  background: #233129;
+  accent-color: #c7b58e;
+}
+.loading-progress-line progress::-webkit-progress-bar {
+  background: #233129;
+}
+.loading-progress-line progress::-webkit-progress-value {
+  background: #c7b58e;
+}
+.loading-progress-line progress::-moz-progress-bar {
+  background: #c7b58e;
+}
+.loading-progress-line > span {
+  font:
+    12px/1.5 ui-monospace,
+    monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #c7b58e;
+}
+.loading-feed-details summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: list-item;
+  align-content: center;
+  color: #b0bdb3;
+}
+.loading-checks {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.loading-checks li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #233129;
+  font-size: 13px;
+  color: #b0bdb3;
+}
+.loading-checks svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: #8fa597;
+}
+.loading-checks li[data-status="ready"] svg,
+.loading-checks li[data-status="ready"] .loading-check-status {
+  color: #82c9a0;
+}
+.loading-checks li[data-status="loading"] svg {
+  color: #c7b58e;
+}
+.loading-checks li[data-status="error"] svg,
+.loading-checks li[data-status="error"] .loading-check-status {
+  color: #ed929a;
+}
+.loading-check-status {
+  margin-left: auto;
+  white-space: nowrap;
+  font:
+    11px/1.5 ui-monospace,
+    monospace;
+}
+.loading-note,
+.loading-reference-note {
+  color: #b0bdb3;
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 16px 0 0;
+}
+.loading-problems {
+  margin-top: 20px;
+  color: #d8b77a;
+  font-size: 13px;
+}
+.loading-problems details {
+  padding: 8px 0;
+  border-bottom: 1px solid #233129;
+}
+.loading-problems summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+}
+.loading-problems details p {
+  color: #b0bdb3;
+  overflow-wrap: anywhere;
+}
+.loading-actions {
+  margin-top: 20px;
+}
+.loading-actions button {
+  min-height: 44px;
+  border: 1px solid #c7b58e;
+  background: #c7b58e;
+  color: #020504;
+  padding: 10px 14px;
+  font: 14px system-ui;
+  cursor: pointer;
+}
+.terminal-loading :focus-visible {
+  outline: 2px solid #d8c69f;
+  outline-offset: 4px;
+}
+.terminal-loading ::selection {
+  color: #030705;
+  background: #c7b58e;
+}
+.has-graphics-fallback .loading-layout {
+  margin: 12vh auto 28px;
+  width: min(540px, calc(100% - 40px));
+}
+.has-graphics-fallback .loading-content {
+  max-height: 70vh;
+}
+@media (max-width: 700px) {
+  .loading-brand {
+    margin: 20px;
+  }
+  .loading-layout {
+    margin: 49vh 16px 20px;
+    width: calc(100% - 32px);
+  }
+  .loading-content {
+    padding: 20px;
+    max-height: 43vh;
+  }
+  .loading-checks li {
+    font-size: 13px;
+  }
+  .loading-phase {
+    font-size: 16px;
+  }
+}

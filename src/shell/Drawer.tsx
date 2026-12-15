@@ -1,3 +1,4 @@
+import { BillReader } from "../congress/BillReader";
 import type { DrawerModel, DrawerTable } from "../types";
 import { toggleSymbol, useWatch } from "../lib/useWatch";
 import { CaseHeader } from "../intel/CaseHeader";
@@ -125,6 +126,7 @@ export function Drawer({
             </button>
           ),
         )}
+        {model.billId ? <BillReader key={model.billId} id={model.billId} /> : null}
         {model.tables?.map((table) => (
           <CaseSection key={table.title} kind={kind} title={table.title} count={table.empty ? "—" : table.rows.length}>
             <DataTable table={table} onFollow={onFollow} />

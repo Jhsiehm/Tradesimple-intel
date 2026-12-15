@@ -1,0 +1,273 @@
+/* Orbital boot screen. Shared look with the Claude design canvas; monospace from DESIGN.md's code face. */
+.ox {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000000;
+  color: #c9cec9;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  overflow: hidden;
+  isolation: isolate;
+}
+.ox * {
+  box-sizing: border-box;
+}
+.ox-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+.ox-canvas:focus-visible {
+  outline: 1px solid #3a3f3a;
+  outline-offset: -1px;
+}
+.ox-id {
+  position: absolute;
+  left: 28px;
+  top: 24px;
+  z-index: 3;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: #c9cec9;
+  pointer-events: none;
+}
+.ox-id span {
+  color: #70d6a5;
+}
+.ox-foot {
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  bottom: 22px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
+  pointer-events: none;
+}
+.ox-line {
+  color: #8e948e;
+  text-transform: uppercase;
+}
+.ox-hint {
+  color: #6f756f;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ox-enter {
+  pointer-events: auto;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  color: #70d6a5;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  border-bottom: 1px solid #2f5a43;
+  padding: 2px 0;
+  white-space: nowrap;
+}
+.ox-enter:hover {
+  color: #b5f0d1;
+  border-bottom-color: #b5f0d1;
+}
+.ox-enter:focus-visible {
+  outline: 1px solid #b5f0d1;
+  outline-offset: 3px;
+}
+.ox-tel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  min-width: 200px;
+  max-width: 360px;
+  padding: 6px 8px 7px;
+  background: rgba(0, 0, 0, 0.86);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ox-tel-k {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8e948e;
+}
+.ox-tel-n {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #e4e8e4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+}
+.ox-tel-r {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 10px;
+  line-height: 1.45;
+  letter-spacing: 0.03em;
+}
+.ox-tel-r span:first-child {
+  color: #7c827c;
+  text-transform: uppercase;
+}
+.ox-tel-r span:last-child {
+  color: #c9cec9;
+}
+.ox-tel.is-path .ox-tel-r {
+  grid-template-columns: 20px minmax(0, 1fr);
+}
+.ox-lead {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 1px;
+  background: rgba(142, 148, 142, 0.55);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 4;
+}
+.ox-ret {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 4;
+  color: rgba(216, 222, 215, 0.7);
+}
+.ox-ret.is-sel {
+  color: rgba(112, 214, 165, 0.9);
+}
+.ox-ret span {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-color: currentColor;
+  border-style: solid;
+  border-width: 0;
+}
+.ox-ret span:nth-child(1) {
+  left: 0;
+  top: 0;
+  border-left-width: 1px;
+  border-top-width: 1px;
+}
+.ox-ret span:nth-child(2) {
+  right: 0;
+  top: 0;
+  border-right-width: 1px;
+  border-top-width: 1px;
+}
+.ox-ret span:nth-child(3) {
+  right: 0;
+  bottom: 0;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+}
+.ox-ret span:nth-child(4) {
+  left: 0;
+  bottom: 0;
+  border-left-width: 1px;
+  border-bottom-width: 1px;
+}
+.ox-ann {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  line-height: 10px;
+  color: #8e948e;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 3;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 2px #000,
+    0 0 2px #000,
+    0 1px 0 #000;
+  will-change: transform;
+}
+.ox-sr {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  list-style: none;
+}
+.ox-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .ox-id {
+    left: 16px;
+    top: 14px;
+  }
+  .ox-foot {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ox-enter {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .ox-tel {
+    max-width: calc(100% - 32px);
+  }
+}
+
+.orbital-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: #000000;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+.orbital-boot.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbital-boot {
+    transition: none;
+  }
+}

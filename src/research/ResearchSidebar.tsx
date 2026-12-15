@@ -255,7 +255,9 @@ export function ResearchSidebar({
       </details>
       <p className="research-local-note">
         <Icon name="dossier" size={12} />
-        Conversations stay in this browser. Research records are stored on this server.
+        {import.meta.env.VITE_CLOUD === "1"
+          ? "Conversations and research save privately to your account."
+          : "Conversations stay in this browser. Research records are stored on this server."}
       </p>
     </aside>
   );

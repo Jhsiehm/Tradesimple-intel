@@ -1,9 +1,10 @@
+import { billCollection, billPath } from "./billText.mjs";
 import { ladderFromActions } from "../../geo.mjs";
 import { congressGet } from "../../feeds/congressGov.mjs";
 import { voteDetail } from "./votes.mjs";
 
 export async function listBills(db) {
-  const res = await congressGet(db, "/bill/119?limit=25&sort=updateDate+desc");
+  const res = await congressGet(db, "/bill/119?limit=250&sort=updateDate+desc");
   if (!res.ok) return res;
   const items = (res.body.bills || []).map(billRow);
   items.sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
@@ -16,14 +17,23 @@ export async function billDetail(db, id) {
   const res = await congressGet(db, `/bill/${parsed.congress}/${parsed.type}/${parsed.number}`);
   if (!res.ok) return res;
   const bill = res.body.bill || res.body;
-  let actions = [];
-  try {
-    const act = await congressGet(db, `/bill/${parsed.congress}/${parsed.type}/${parsed.number}/actions?limit=40`);
-    actions = act.ok ? act.body.actions || [] : [];
-  } catch {
-    actions = [];
-  }
-  if (!actions.length && bill.latestAction) actions = [bill.latestAction];
+  const warnings = [];
+  const base = billPath(id);
+  const [actions, summaries, texts] = await Promise.all(
+    [
+      ["actions", "actions"],
+      ["summaries", "summaries"],
+      ["text", "textVersions"],
+    ].map(async ([endpoint, field]) => {
+      try {
+        return await billCollection(db, `${base}/${endpoint}`, field);
+      } catch (error) {
+        warnings.push(`${endpoint}: ${error.message}`);
+        return [];
+      }
+    }),
+  );
+  if (!actions.length && bill.latestAction) actions.push(bill.latestAction);
   const ladder = ladderFromActions(actions);
   return {
     ok: true,
@@ -31,7 +41,17 @@ export async function billDetail(db, id) {
     asOf: bill.updateDate || new Date().toISOString(),
     bill: {
       ...billRow(bill),
-      summary: bill.policyArea?.name || "",
+      summary:
+        summaries
+          .sort((a, b) => String(b.updateDate || b.actionDate).localeCompare(String(a.updateDate || a.actionDate)))[0]
+          ?.text?.replace(/<[^>]*>/g, " ") ||
+        bill.policyArea?.name ||
+        "",
+      warnings,
+      textVersions: texts,
+      sponsors: bill.sponsors || [],
+      actions,
+
       committees: (bill.committees?.url ? [] : bill.committees) || [],
       ladder,
     },
@@ -41,10 +61,9 @@ export async function billDetail(db, id) {
 export async function billVote(db, id, chamber) {
   const parsed = parseBillId(id);
   if (!parsed) return { ok: false, error: "Unknown bill id" };
-  const act = await congressGet(db, `/bill/${parsed.congress}/${parsed.type}/${parsed.number}/actions?limit=50`);
-  if (!act.ok) return act;
+  const actions = await billCollection(db, `${billPath(id)}/actions`, "actions");
   const rolls = [];
-  for (const action of act.body.actions || []) {
+  for (const action of actions) {
     for (const rv of action.recordedVotes || []) {
       const side = chamberOf(rv, action);
       if (side && side !== chamber) continue;

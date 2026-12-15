@@ -107,6 +107,7 @@ export type DrawerTable = {
 };
 
 export type DrawerModel = {
+  billId?: string;
   title: string;
   meta?: string;
   stages?: Stage[];

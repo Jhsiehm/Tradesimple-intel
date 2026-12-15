@@ -27,7 +27,7 @@ const MAX_RETRY_MS = 30_000;
 const SILENT_MS = 45_000;
 
 let state: LiveState = {
-  link: DEMO ? "off" : "connecting",
+  link: DEMO || import.meta.env?.VITE_CLOUD === "1" ? "off" : "connecting",
   poller: "",
   symbols: [],
   checks: [],
@@ -105,7 +105,7 @@ function heard() {
 }
 
 function connect() {
-  if (DEMO || source || !users || document.visibilityState === "hidden") return;
+  if (DEMO || import.meta.env?.VITE_CLOUD === "1" || source || !users || document.visibilityState === "hidden") return;
   window.clearTimeout(timer);
   set({ link: failures ? "retrying" : "connecting" });
   const es = new EventSource(lastSeq ? `${STREAM}?after=${lastSeq}` : STREAM);

@@ -124,6 +124,7 @@ export function App() {
     const hash = location.hash.match(/^#(week|leaders|bt|research)\b/)?.[1] as AppModules.TodayTab | undefined;
     if (hash) return hash;
     if (location.hash) return null;
+    if (import.meta.env.VITE_CLOUD === "1" && localStorage.getItem("intel:account:start-view")) return null;
     return DEMO ? "week" : "research";
   });
   const [btSeed, setBtSeed] = useState(() =>
@@ -1044,7 +1045,7 @@ export function App() {
                   }}
                   aria-label="Nav region"
                 >
-                  {(["World", "Continents", "Regions"] as const).map((group) => (
+                  {(["World", "Oceans", "Seas & passages", "Continents", "Regions"] as const).map((group) => (
                     <optgroup key={group} label={group}>
                       {strait.theaters
                         .filter((t) => t.group === group)

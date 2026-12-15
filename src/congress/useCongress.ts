@@ -1,3 +1,4 @@
+import type { BillInfo } from "./billTypes";
 import { useEffect, useMemo, useState } from "react";
 import { api, recent, when } from "../lib/api";
 import type { Chamber, CongressMode, DrawerModel, ListItem, PartyFilter, StatusLine } from "../types";
@@ -28,14 +29,6 @@ export type BillRoll = {
   yea: number | null;
   nay: number | null;
   final: boolean;
-};
-
-type BillInfo = {
-  title: string;
-  latest: string;
-  stage: string;
-  updated: string;
-  ladder: { stages: { name: string; reached: boolean }[]; actions: { date: string; text: string }[] };
 };
 
 type VoteRow = {
@@ -508,6 +501,7 @@ function billModel(
   const roll = rolls?.find((r) => r.id === rollId) || null;
   const live = vote && roll && vote.id === roll.id ? vote : null;
   return {
+    billId: bill.id,
     title: bill.title,
     meta: bill.stage,
     stages: bill.ladder.stages,
@@ -558,10 +552,12 @@ function billModel(
       ...(live?.positions.length ? [castTable(live.positions, party)] : []),
     ],
     blocks: [
+      { title: "Summary", lines: bill.summary ? [bill.summary] : [] },
+      ...(bill.warnings?.length ? [{ title: "Coverage", lines: bill.warnings }] : []),
       ...(live?.positions.length ? [{ title: "How they voted", lines: partySplit(live.positions) }] : []),
       {
         title: "Actions",
-        lines: [...bill.ladder.actions]
+        lines: [...(bill.actions?.map((a) => ({ date: a.actionDate, text: a.text })) || bill.ladder.actions)]
           .sort((a, b) => recent(b.date) - recent(a.date))
           .map((a) => `${a.date || ""} ${a.text}`.trim()),
       },

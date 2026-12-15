@@ -51,12 +51,15 @@ export function waitForApi(signal?: AbortSignal): Promise<boolean> {
 /** A hosted copy answers 401 once the session cookie has expired: go to its sign-in page and come back here. */
 function signIn() {
   window.location.assign(
-    `/login?next=${encodeURIComponent(window.location.pathname + window.location.search + window.location.hash)}`,
+    import.meta.env.VITE_CLOUD === "1"
+      ? "/sign-in"
+      : `/login?next=${encodeURIComponent(window.location.pathname + window.location.search + window.location.hash)}`,
   );
 }
 
-/** GET JSON. While the API restarts, waits for it (see `waitForApi`) and tries once more. */
-export async function api<T>(path: string): Promise<T> {
+/** JSON request. GET requests may retry once while the API restarts. */
+export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const retryable = !init?.method || init.method.toUpperCase() === "GET";
   if (DEMO) {
     const res = await fetch(`${import.meta.env.BASE_URL}snapshot/${demoFile(path)}`);
     if (!res.ok || !res.headers.get("content-type")?.match(/json|geo/)) {
@@ -71,14 +74,14 @@ export async function api<T>(path: string): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     let res: Response;
     try {
-      res = await fetch(path);
+      res = await fetch(path, init);
     } catch (error) {
-      if (attempt === 0 && isRestart({ error }) && (await waitForApi())) continue;
+      if (retryable && attempt === 0 && isRestart({ error }) && (await waitForApi())) continue;
       throw error;
     }
     if (res.status === 401) signIn();
     const text = await res.text();
-    if (attempt === 0 && isRestart({ status: res.status, body: text }) && (await waitForApi())) continue;
+    if (retryable && attempt === 0 && isRestart({ status: res.status, body: text }) && (await waitForApi())) continue;
     let body: { error?: string } | null = null;
     try {
       body = text ? JSON.parse(text) : null;

@@ -66,33 +66,23 @@ export function useStrait(
 
   const theater = theaters.find((t) => t.id === theaterId) || theaters[0];
   const air = airData?.theater === theater.id ? airData : null;
-  const unavailable =
-    "Ship and regional news feeds currently cover Taiwan Strait. Map and satellite views are available here.";
+  const unavailable = "Regional headlines currently cover Taiwan Strait. Ship coverage is global.";
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || feed !== "ships") return;
     let cancel = false;
     setShips([]);
     setNews([]);
     setNewsSource("");
     setAisNote("");
-    if (!theater?.live) {
-      setEmpty(unavailable);
-      return;
-    }
-    setEmpty("Loading ship positions…");
-    api<{ items: Article[]; source: string }>("/api/strait/news")
-      .then((res) => {
-        if (!cancel) {
-          setNews(res.items || []);
-          setNewsSource(res.source || "");
-        }
-      })
-      .catch(() => {
-        if (!cancel) setNews([]);
-      });
+    setEmpty("Collecting global ship positions…");
+    let loading = false;
     const pull = () => {
-      api<{ ok: boolean; missing?: string; items: Ship[] }>("/api/strait/ais")
+      if (loading || document.visibilityState === "hidden") return;
+      loading = true;
+      api<{ ok: boolean; error?: string; latency?: string; providerNotice?: string; missing?: string; items: Ship[] }>(
+        "/api/strait/ais?theater=" + encodeURIComponent(theater.id),
+      )
         .then((res) => {
           if (cancel) return;
           if (res.missing) {
@@ -101,12 +91,19 @@ export function useStrait(
             setEmpty(`Set ${res.missing} for live ship positions. Headlines are under News.`);
           } else {
             setShips(res.items || []);
-            setEmpty(res.items?.length ? "" : "No AIS positions in the strait yet.");
-            setAisNote("");
+            setEmpty(
+              res.items?.length
+                ? ""
+                : res.error || "No recent AIS reports received in this view. Receiver coverage varies.",
+            );
+            setAisNote([res.latency, res.providerNotice].filter(Boolean).join(" "));
           }
         })
         .catch((err: Error) => {
           if (!cancel) setEmpty(err.message);
+        })
+        .finally(() => {
+          loading = false;
         });
     };
     pull();
@@ -115,7 +112,25 @@ export function useStrait(
       cancel = true;
       window.clearInterval(timer);
     };
-  }, [enabled, theater?.id, theater?.live, theater?.name]);
+  }, [enabled, feed, theater.id]);
+
+  useEffect(() => {
+    setNews([]);
+    setNewsSource("");
+    if (!enabled || feed !== "news" || theater.id !== "taiwan-strait") return;
+    let cancel = false;
+    api<{ items: Article[]; source: string }>("/api/strait/news")
+      .then((res) => {
+        if (!cancel) {
+          setNews(res.items || []);
+          setNewsSource(res.source || "");
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancel = true;
+    };
+  }, [enabled, feed, theater.id]);
 
   useEffect(() => {
     if (!enabled || feed !== "air" || !theater) return;
@@ -271,13 +286,15 @@ export function useStrait(
               ? `${planes.length} aircraft${milOnly ? " (military filter)" : ""} · ${milCount} military here · ${air.milWorld} military worldwide · ${air.latency}`
               : "Loading aircraft…"),
         }
-      : theater?.live && feed === "news"
+      : feed === "news"
         ? {
             source: newsSource || "Strait headlines",
             asOf: orderedNews[0] ? when(orderedNews[0].seen) : "",
             latency: news.length
               ? `${news.length} headlines · publisher time, usually minutes old`
-              : "No recent strait headlines.",
+              : theater.id === "taiwan-strait"
+                ? "No recent strait headlines."
+                : unavailable,
           }
         : theater?.live
           ? {
@@ -295,7 +312,7 @@ export function useStrait(
     theaters,
     items,
     newsItems,
-    newsEmpty: theater.live ? "No recent Taiwan Strait headlines." : unavailable,
+    newsEmpty: theater.id === "taiwan-strait" ? "No recent Taiwan Strait headlines." : unavailable,
     airItems,
     airMarkers,
     airEmpty:

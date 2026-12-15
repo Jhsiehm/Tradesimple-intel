@@ -6,6 +6,8 @@
  *   snapshot  part of the fixed list scripts/snapshot.mjs freezes before enumerating entities
  */
 export const MANIFEST = [
+  { id: "startup", path: "/api/startup" },
+  { id: "congress.billText", path: "/api/congress/bills/:id/text" },
   { id: "workflow.investigations", path: "/api/research/investigations" },
   { id: "workflow.investigation", path: "/api/research/investigations/:id(inv_[a-f0-9]+)" },
   { id: "workflow.run", path: "/api/research/investigations/:id(inv_[a-f0-9]+)/run" },

@@ -23,15 +23,19 @@
     "auth:hash": "node scripts/auth-hash.mjs",
     "start:prod": "NODE_ENV=production node server/index.mjs",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"server/**/*.mjs\" \"shared/**/*.{mjs,mts}\" \"scripts/**/*.mjs\" \"test/**/*.mjs\" vite.config.ts",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"server/**/*.mjs\" \"shared/**/*.{mjs,mts}\" \"scripts/**/*.mjs\" \"test/**/*.mjs\" vite.config.ts"
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"server/**/*.mjs\" \"shared/**/*.{mjs,mts}\" \"scripts/**/*.mjs\" \"test/**/*.mjs\" vite.config.ts",
+    "build:cloud": "VITE_CLOUD=1 npm run build"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "katex": "^0.19.0",
     "lightweight-charts": "^5.2.1",
     "maplibre-gl": "^6.11.2",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "unpdf": "^1.8.1"
+    "three": "^0.187.0",
+    "unpdf": "^1.8.1",
+    "ws": "8.23.2"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",

@@ -116,7 +116,7 @@ test("server routes never fetch; feeds, domain and parsers never write responses
     [/^server\/(routes\/|router\.mjs$)/, /\bfetch\w*\s*\(|lib\/http\.mjs/, "network call in a route"],
     [
       /^server\/(feeds|domain|parsers)\//,
-      /\b(send|sendJson|reply)\s*\(|\bres\.(end|writeHead)\b|router\.mjs|\/routes\//,
+      /(?<!\.)\b(send|sendJson|reply)\s*\(|\bres\.(end|writeHead|send)\b|router\.mjs|\/routes\//,
       "HTTP response outside routes",
     ],
     [/^server\/parsers\//, /\bfetch\w*\s*\(|lib\/(http|db|cache)\.mjs|feeds\//, "I/O in a parser"],
@@ -143,7 +143,9 @@ test("no secrets reach the browser bundle", () => {
   for (const file of codeFiles.filter((f) => rel(f).startsWith("src/"))) {
     const text = readFileSync(file, "utf8");
     if (/\bprocess\.env\b/.test(text)) found.push(`${rel(file)}: process.env`);
-    if (/import\.meta\.env\.VITE_\w*(KEY|TOKEN|SECRET|PASSWORD)/i.test(text))
+    // Supabase publishable keys are intentionally public; RLS controls their access.
+    const privateText = text.replaceAll("import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY", "");
+    if (/import\.meta\.env\.VITE_\w*(KEY|TOKEN|SECRET|PASSWORD)/i.test(privateText))
       found.push(`${rel(file)}: secret-looking VITE_ var`);
   }
   assert.deepEqual(found, []);

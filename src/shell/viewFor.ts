@@ -22,8 +22,14 @@ export type View = {
   arcs: boolean;
 };
 
+let accountStart = "";
+try {
+  if (import.meta.env.VITE_CLOUD === "1") accountStart = localStorage.getItem("intel:account:start-view") || "";
+} catch {
+  /* Use default navigation. */
+}
 export const START_VIEW: View = {
-  section: "congress",
+  section: accountStart === "markets" ? "markets" : "congress",
   chamber: "house",
   mode: "votes",
   voteView: "floor",
