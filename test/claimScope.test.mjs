@@ -361,10 +361,12 @@ test("congress_feed takes a starting window; insiders are cut to a filing-date w
     basis: "Form 4 filing date",
     transactionLines: 1,
   });
+  // The tool windows against the real clock, so the lines are dated relative to today.
+  const daysAgo = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
   const lines = [
-    { filed: "2026-10-05", accession: "A", symbol: "ADI", person: "Ray" },
-    { filed: "2026-10-05", accession: "A", symbol: "ADI", person: "Ray" },
-    { filed: "2026-10-06", accession: "B", symbol: "LMT", person: "Jo" },
+    { filed: daysAgo(4), accession: "A", symbol: "ADI", person: "Ray" },
+    { filed: daysAgo(4), accession: "A", symbol: "ADI", person: "Ray" },
+    { filed: daysAgo(3), accession: "B", symbol: "LMT", person: "Jo" },
   ];
   const ins = await TOOLS.find((t) => t.name === "insiders").run({}, { days: 30 }, async () => ({
     ok: true,
