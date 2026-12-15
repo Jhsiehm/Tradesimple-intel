@@ -104,6 +104,11 @@ export function startupReceipt(body) {
     };
   if (body.building || body.pending || (body.progress?.total > 0 && Number(body.progress.done) < body.progress.total))
     return { status: "pending", message: "Source data is still being prepared." };
+  if (body.stale || body.tokenMissing)
+    return {
+      status: "error",
+      message: body.stale ? "Source returned stale data." : "Source authentication is not configured.",
+    };
   const errors = Array.isArray(body.errors) ? body.errors.filter(Boolean) : [];
   return errors.length
     ? { status: "error", message: String(errors[0]).slice(0, 180) }

@@ -1,5 +1,6 @@
+import { terminalStartupReady } from "../../shared/orbitalStartup.mjs";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { STARTUP_GROUPS, type StartupCheck, type StartupStatus } from "../../shared/startup.mjs";
+import { STARTUP_GROUPS, type StartupCheck, type StartupStatus, type StartupFeed } from "../../shared/startup.mjs";
 import { api } from "../lib/api";
 import { preloadTerminalModules } from "./preload";
 const initial = (): StartupCheck[] => [
@@ -18,8 +19,8 @@ export function useTerminalStartup(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     let active = true;
-    const update = (id: string, status: StartupStatus, message?: string) => {
-      if (active) setChecks((rows) => rows.map((row) => (row.id === id ? { ...row, status, message } : row)));
+    const update = (id: string, status: StartupStatus, message?: string, feeds?: StartupFeed[]) => {
+      if (active) setChecks((rows) => rows.map((row) => (row.id === id ? { ...row, status, message, feeds } : row)));
     };
     const run = async () => {
       setBusy(true);
@@ -38,7 +39,7 @@ export function useTerminalStartup(enabled: boolean) {
           } else {
             const result = await api<{
               ready: boolean;
-              checks: { id: string; status: StartupStatus; message: string; source?: string }[];
+              checks: StartupFeed[];
             }>("/api/startup?group=" + encodeURIComponent(row.id));
             const failures = result.checks.filter((check) => check.status !== "ready");
             if (!result.ready) {
@@ -49,9 +50,12 @@ export function useTerminalStartup(enabled: boolean) {
                   .map((check) => (check.source || check.id.replaceAll(".", " · ")) + ": " + check.message)
                   .join(" · ")
                   .slice(0, 700),
+                result.checks,
               );
               continue;
             }
+            update(row.id, "ready", "Ready", result.checks);
+            continue;
           }
           update(row.id, "ready", "Ready");
         } catch (error) {
@@ -70,5 +74,5 @@ export function useTerminalStartup(enabled: boolean) {
     const timer = setTimeout(retry, 10000);
     return () => clearTimeout(timer);
   }, [enabled, busy, checks, retry]);
-  return { checks, busy, retry, ready: enabled && checks.every((row) => row.status === "ready") };
+  return { checks, busy, retry, ready: terminalStartupReady(enabled, checks) };
 }
