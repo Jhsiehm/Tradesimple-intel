@@ -1,6 +1,7 @@
 import { StrictMode, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { OrbitalBoot, orbitalBootEnabled } from "./boot/OrbitalBoot";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./styles.css";
 import "./theme/chroma.css";
@@ -47,7 +48,10 @@ createRoot(document.getElementById("root")!).render(
         <IconSheet />
       </Suspense>
     ) : (
-      <App />
+      <>
+        <App />
+        {orbitalBootEnabled() && <OrbitalBoot />}
+      </>
     )}
   </StrictMode>,
 );
